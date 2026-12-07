@@ -229,7 +229,8 @@ private theorem L2Ω_equiv_L2 : Nonempty (L2Ω ≃ₗᵢ[ℂ] L2) := by
     exact eι.symm.summable_iff.mpr ((memℓp_gen_iff h2pos).mp f.2)
   have hmem_inv : ∀ (f : L2), Memℓp (fun i => f (eι i)) 2 := fun f => by
     rw [memℓp_gen_iff h2pos]
-    exact eι.summable_iff.mpr ((memℓp_gen_iff h2pos).mp f.2)
+    exact (eι.summable_iff (f := fun n => ‖f n‖ ^ (2 : ENNReal).toReal)).mpr
+      ((memℓp_gen_iff h2pos).mp f.2)
   let eLp : lp (fun _ : ι => ℂ) 2 ≃ₗᵢ[ℂ] L2 :=
     { toLinearEquiv :=
         { toFun := fun f => ⟨fun n => f (eι.symm n), hmem f⟩
@@ -246,13 +247,13 @@ private theorem L2Ω_equiv_L2 : Nonempty (L2Ω ≃ₗᵢ[ℂ] L2) := by
   exact ⟨b.repr.trans eLp⟩
 
 /-- Non-vacuity: `L^p(ℕ × [0, 1), ℂ)` is infinite-dimensional for `1 < p < ∞`. -/
-theorem LpSpace_not_finiteDimensional (p : ℝ) (hp : 1 < p) :
+theorem LpSpace_not_finiteDimensional (p : ℝ) (hp : 1 < p) [Fact (1 ≤ ENNReal.ofReal p)] :
     ¬ FiniteDimensional ℂ (LpSpace p) :=
   have : Fact (1 < p) := ⟨hp⟩
   IspMinimal.LpSpace_not_finiteDimensional p
 
 /-- `L^p(ℕ × [0, 1), ℂ)` is separable for `1 < p < ∞`. -/
-theorem LpSpace_separable (p : ℝ) (hp : 1 < p) :
+theorem LpSpace_separable (p : ℝ) (hp : 1 < p) [Fact (1 ≤ ENNReal.ofReal p)] :
     TopologicalSpace.SeparableSpace (LpSpace p) :=
   have : Fact (1 < p) := ⟨hp⟩
   IspMinimal.LpSpace_separable p
