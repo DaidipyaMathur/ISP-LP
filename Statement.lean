@@ -19,10 +19,10 @@ abbrev LpSpace (p : ℝ) : Type :=
   MeasureTheory.Lp ℂ (ENNReal.ofReal p)
     ((MeasureTheory.Measure.count : MeasureTheory.Measure ℕ).prod
       (MeasureTheory.volume.restrict (Set.Ico (0 : ℝ) 1)))
-/-- On `L^p(ℕ × [0, 1), ℂ)` there is a bounded operator whose only closed invariant subspaces
-are `⊥` and `⊤`. -/
+/-- On `L^p(ℕ × [0, 1), ℂ)` there is a bounded operator of norm at most `1` whose only closed
+invariant subspaces are `⊥` and `⊤`. -/
 def OnLp (p : ℝ) [Fact (1 ≤ ENNReal.ofReal p)] : Prop :=
-  ∃ T : LpSpace p →L[ℂ] LpSpace p, ∀ M : Submodule ℂ (LpSpace p),
+  ∃ T : LpSpace p →L[ℂ] LpSpace p, ‖T‖ ≤ 1 ∧ ∀ M : Submodule ℂ (LpSpace p),
     IsClosed (M : Set (LpSpace p)) → (∀ x ∈ M, T x ∈ M) → M = ⊥ ∨ M = ⊤
 
 /-- Full `L^p` theorem: `OnLp p` holds for every `1 < p < ∞`. -/
