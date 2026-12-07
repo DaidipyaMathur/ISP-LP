@@ -15,11 +15,22 @@ namespace Solution
 
 open Statement
 
-/-- Full `L^p` theorem (`1 < p < ∞`). -/
-theorem allLp : AllLp := fun p hp =>
+/-- Full `L^p` theorem (`1 < p < ∞`), normalized to `‖T‖ ≤ 1`. -/
+theorem allLp : AllLp := fun p hp => by
   have : Fact (1 < p) := ⟨hp⟩
-  IspMinimal.exists_no_invariant_subspace p
-
+  suffices h : ∃ T : IspMinimal.LpSpace p →L[ℂ] IspMinimal.LpSpace p,
+      ‖T‖ ≤ 1 ∧ ∀ M : Submodule ℂ (IspMinimal.LpSpace p),
+        IsClosed (M : Set (IspMinimal.LpSpace p)) → (∀ x ∈ M, T x ∈ M) → M = ⊥ ∨ M = ⊤ from h
+  obtain ⟨T, hT⟩ := IspMinimal.exists_no_invariant_subspace p
+  let c : ℝ := (‖T‖ + 1)⁻¹
+  have hc_pos : 0 < c := inv_pos.mpr (by linarith [norm_nonneg T])
+  refine ⟨(c : ℂ) • T, ?_, fun M hM hinv => hT M hM fun x hx => ?_⟩
+  · rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg hc_pos.le]
+    exact (inv_mul_le_iff₀ (by linarith [norm_nonneg T])).mpr (by linarith)
+  · have h1 := M.smul_mem (c : ℂ)⁻¹ (hinv x hx)
+    rw [ContinuousLinearMap.smul_apply, smul_smul,
+      inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hc_pos.ne'), one_smul] at h1
+    exact h1
 /-- Transport `IspMinimal.LpSpace 2` to `L²(μΩ)` (which carries Mathlib's `InnerProductSpace`). -/
 private abbrev L2Ω : Type := MeasureTheory.Lp ℂ 2 IspMinimal.μΩ
 
