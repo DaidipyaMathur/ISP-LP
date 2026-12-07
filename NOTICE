@@ -1,0 +1,10 @@
+Invariant Subspace Problem for L^p(N x [0, 1), C) (1 < p < infinity)
+Copyright 2026 Daidipya Mathur and Devansh Gupta
+
+This project includes and builds upon work originally developed by
+Anthropic, PBC (Copyright 2026 Anthropic, PBC), licensed under the
+Apache License, Version 2.0.
+
+Modifications include the L^p cell embedding (Minimal/EmbedLp.lean),
+generalization of the main theorem to all 1 < p < infinity, norm
+normalization (||T|| <= 1), and non-vacuity/axiom audit files.

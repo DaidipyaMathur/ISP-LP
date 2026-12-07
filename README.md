@@ -23,6 +23,8 @@ Defined in `Statement.lean` (importing Mathlib only) and proved in `Solution.lea
 * `Solution.lean` — Top-level proofs connecting `Minimal.Main` to `Statement.lean`.
 * `Minimal/` — Core tower construction, limit operator, $L^p$ cell embedding, and $L^q$ duality.
 
+[![Lean CI](https://github.com/DaidipyaMathur/ISP-LP/actions/workflows/ci.yml/badge.svg)](https://github.com/DaidipyaMathur/ISP-LP/actions/workflows/ci.yml)
+
 ## Referee Verification
 
 Requires [elan](https://github.com/leanprover/elan). From the repository root:

@@ -179,4 +179,109 @@ theorem onL2 : OnL2 := by
     change e (e.symm y) ∈ M at hmemN
     rwa [e.apply_symm_apply] at hmemN
 
+private theorem L2Ω_equiv_L2 : Nonempty (L2Ω ≃ₗᵢ[ℂ] L2) := by
+  have := L2Ω_separable
+  obtain ⟨ι, b, -⟩ := exists_hilbertBasis ℂ L2Ω
+  have : Countable ι := by
+    obtain ⟨D, hDc, hDd⟩ := TopologicalSpace.exists_countable_dense L2Ω
+    have hdist : ∀ i j : ι, i ≠ j → 1 < dist (b i) (b j) := fun i j hij => by
+      have hsq : ‖b i - b j‖ ^ 2 = 2 := by
+        rw [norm_sub_sq (𝕜 := ℂ), b.orthonormal.2 hij, map_zero, mul_zero, sub_zero,
+          b.orthonormal.1 i, b.orthonormal.1 j]
+        norm_num
+      rw [dist_eq_norm]
+      nlinarith [norm_nonneg (b i - b j)]
+    have hpick : ∀ i : ι, ∃ d : D, dist (b i) d < 1 / 2 := fun i => by
+      obtain ⟨d, hd_ball, hd_D⟩ :=
+        hDd.inter_open_nonempty (Metric.ball (b i) (1 / 2)) Metric.isOpen_ball
+          ⟨b i, Metric.mem_ball_self (by norm_num)⟩
+      exact ⟨⟨d, hd_D⟩, by simpa [Metric.mem_ball, dist_comm] using hd_ball⟩
+    choose f hf using hpick
+    have hinj : Function.Injective f := fun i j hij => by
+      by_contra hne
+      have h1 := hdist i j hne
+      have h2 := dist_triangle (b i) (f i) (b j)
+      have h3 : dist (b i) (f i) < 1 / 2 := hf i
+      have h4 : dist (f i : L2Ω) (b j) < 1 / 2 := by rw [hij, dist_comm]; exact hf j
+      linarith
+    have : Countable D := hDc.to_subtype
+    exact hinj.countable
+  have : Infinite ι := by
+    by_contra hfin
+    rw [not_infinite_iff_finite] at hfin
+    have : FiniteDimensional ℂ (Submodule.span ℂ (Set.range b)) :=
+      FiniteDimensional.span_of_finite ℂ (Set.finite_range b)
+    have hcl : IsClosed (Submodule.span ℂ (Set.range b) : Set L2Ω) :=
+      Submodule.closed_of_finiteDimensional _
+    have htop : Submodule.span ℂ (Set.range b) = ⊤ := by
+      have h1 : (Submodule.span ℂ (Set.range b) : Set L2Ω) = Set.univ := by
+        rw [← hcl.closure_eq]
+        exact congrArg SetLike.coe b.dense_span
+      exact SetLike.coe_injective h1
+    exact L2Ω_not_finiteDimensional
+      (((LinearEquiv.ofEq _ _ htop).trans Submodule.topEquiv).finiteDimensional)
+  obtain ⟨eι⟩ : Nonempty (ι ≃ ℕ) := Cardinal.eq.mp (by
+    rw [Cardinal.mk_nat]
+    exact le_antisymm Cardinal.mk_le_aleph0 (Cardinal.aleph0_le_mk ι))
+  have h2pos : (0 : ℝ) < (2 : ENNReal).toReal := by norm_num
+  have hmem : ∀ (f : lp (fun _ : ι => ℂ) 2), Memℓp (fun n => f (eι.symm n)) 2 := fun f => by
+    rw [memℓp_gen_iff h2pos]
+    exact eι.symm.summable_iff.mpr ((memℓp_gen_iff h2pos).mp f.2)
+  have hmem_inv : ∀ (f : L2), Memℓp (fun i => f (eι i)) 2 := fun f => by
+    rw [memℓp_gen_iff h2pos]
+    exact eι.summable_iff.mpr ((memℓp_gen_iff h2pos).mp f.2)
+  let eLp : lp (fun _ : ι => ℂ) 2 ≃ₗᵢ[ℂ] L2 :=
+    { toLinearEquiv :=
+        { toFun := fun f => ⟨fun n => f (eι.symm n), hmem f⟩
+          invFun := fun f => ⟨fun i => f (eι i), hmem_inv f⟩
+          map_add' := fun _ _ => by ext n; rfl
+          map_smul' := fun _ _ => by ext n; rfl
+          left_inv := fun f => by ext i; simp
+          right_inv := fun f => by ext n; simp }
+      norm_map' := fun f => by
+        change ‖(⟨fun n => f (eι.symm n), hmem f⟩ : L2)‖ = ‖f‖
+        rw [lp.norm_eq_tsum_rpow h2pos, lp.norm_eq_tsum_rpow h2pos]
+        congr 1
+        exact eι.symm.tsum_eq (fun i => ‖f i‖ ^ (2 : ENNReal).toReal) }
+  exact ⟨b.repr.trans eLp⟩
+
+/-- Non-vacuity: `L^p(ℕ × [0, 1), ℂ)` is infinite-dimensional for `1 < p < ∞`. -/
+theorem LpSpace_not_finiteDimensional (p : ℝ) (hp : 1 < p) :
+    ¬ FiniteDimensional ℂ (LpSpace p) :=
+  have : Fact (1 < p) := ⟨hp⟩
+  IspMinimal.LpSpace_not_finiteDimensional p
+
+/-- `L^p(ℕ × [0, 1), ℂ)` is separable for `1 < p < ∞`. -/
+theorem LpSpace_separable (p : ℝ) (hp : 1 < p) :
+    TopologicalSpace.SeparableSpace (LpSpace p) :=
+  have : Fact (1 < p) := ⟨hp⟩
+  IspMinimal.LpSpace_separable p
+
+/-- Non-vacuity: `ℓ²(ℕ, ℂ)` is infinite-dimensional. -/
+theorem L2_not_finiteDimensional : ¬ FiniteDimensional ℂ L2 := by
+  obtain ⟨e⟩ := L2Ω_equiv_L2
+  intro h
+  exact L2Ω_not_finiteDimensional e.symm.toLinearEquiv.finiteDimensional
+
+/-- Falsifiability: the invariance predicate fails for the identity operator on `ℓ²(ℕ, ℂ)`. -/
+theorem id_has_nontrivial_invariant :
+    ¬ (∀ M : Submodule ℂ L2, IsClosed (M : Set L2) →
+      (∀ x ∈ M, (ContinuousLinearMap.id ℂ L2) x ∈ M) → M = ⊥ ∨ M = ⊤) := by
+  intro h
+  let v : L2 := lp.single 2 (0 : ℕ) (1 : ℂ)
+  let w : L2 := lp.single 2 (1 : ℕ) (1 : ℂ)
+  let M : Submodule ℂ L2 := Submodule.span ℂ {v}
+  have : FiniteDimensional ℂ M := FiniteDimensional.span_of_finite ℂ (Set.finite_singleton v)
+  have hcl : IsClosed (M : Set L2) := Submodule.closed_of_finiteDimensional M
+  rcases h M hcl (fun x hx => hx) with hbot | htop
+  · have hv : v ∈ M := Submodule.subset_span (Set.mem_singleton v)
+    rw [hbot, Submodule.mem_bot] at hv
+    have h0 := congrArg (fun f : L2 => f 0) hv
+    simp [v] at h0
+  · have hw : w ∈ M := by rw [htop]; trivial
+    rw [Submodule.mem_span_singleton] at hw
+    obtain ⟨c, hc⟩ := hw
+    have h1 := congrArg (fun f : L2 => f 1) hc
+    simp [v, w] at h1
+
 end Solution
