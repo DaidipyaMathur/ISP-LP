@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Solution.allLp",
+    "Solution.onL2",
+    "Solution.not_ISP",
+    "Solution.hilbert_space_form",
+    "Solution.LpSpace_not_finiteDimensional",
+    "Solution.LpSpace_separable",
+    "Solution.L2_not_finiteDimensional",
+    "Solution.id_has_nontrivial_invariant"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
+
