@@ -1,6 +1,5 @@
 /-
 Copyright (c) 2026 Anthropic, PBC. All rights reserved.
-Modifications Copyright (c) 2026 Daidipya Mathur.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
@@ -23,6 +22,22 @@ theorem not_ISP : ¬ ISP := by
   sorry
 
 theorem hilbert_space_form : HilbertSpaceForm := by
+  sorry
+
+theorem LpSpace_not_finiteDimensional (p : ℝ) (hp : 1 < p) [Fact (1 ≤ ENNReal.ofReal p)] :
+    ¬ FiniteDimensional ℂ (LpSpace p) := by
+  sorry
+
+theorem LpSpace_separable (p : ℝ) (hp : 1 < p) [Fact (1 ≤ ENNReal.ofReal p)] :
+    TopologicalSpace.SeparableSpace (LpSpace p) := by
+  sorry
+
+theorem L2_not_finiteDimensional : ¬ FiniteDimensional ℂ L2 := by
+  sorry
+
+theorem id_has_nontrivial_invariant :
+    ¬ (∀ M : Submodule ℂ L2, IsClosed (M : Set L2) →
+      (∀ x ∈ M, (ContinuousLinearMap.id ℂ L2) x ∈ M) → M = ⊥ ∨ M = ⊤) := by
   sorry
 
 end Solution
