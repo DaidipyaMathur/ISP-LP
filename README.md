@@ -4,6 +4,7 @@ A Lean 4 formalization proving that for every $1 < p < \infty$, the Banach space
 $L^p(\mathbb{N} \times [0, 1), \mathbb{C})$ admits a bounded linear operator with no
 non-trivial closed invariant subspaces, together with the $p = 2$ consequences for
 $\ell^2(\mathbb{N}, \mathbb{C})$ and separable infinite-dimensional complex Hilbert spaces.
+Link to the main paper: https://arxiv.org/abs/2612.12033
 
 ## Main Theorems
 
