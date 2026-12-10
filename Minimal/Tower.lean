@@ -127,6 +127,11 @@ structure Tower where
     ∃ G ∈ I1 (T (n + 1)), ‖G - sep n Ap Am‖ ≤ 24 * Lconst (T n) * τ (n + 1)
   /-- `dim K_n < dim K_{n+1}` -/
   rank_lt : ∀ n, finrank ℂ (K n) < finrank ℂ (K (n + 1))
+  /-- `T_n^{q_n} = 0` where `q_n = dim K_n`. -/
+  T_nilp : ∀ n, (T n) ^ (finrank ℂ (K n)) = 0
+  /-- Quasinilpotency decay: `τ_{n+1} ≤ 2^{-q_n^2} / (2 q_n)` where `q_n = dim K_n`. -/
+  τ_quasinilp : ∀ n,
+    τ (n + 1) ≤ (1 / 2 : ℝ) ^ ((finrank ℂ (K n)) ^ 2) / (2 * (finrank ℂ (K n) : ℝ))
 
 attribute [instance] Tower.hp Tower.nacg Tower.ns Tower.fd
 

@@ -17,13 +17,16 @@ namespace IspMinimal
 /-- Every `LpSpace p` (`1 < p`) carries a bounded operator with no nontrivial closed invariant
 subspaces. -/
 theorem exists_no_invariant_subspace (p : ℝ) [hp : Fact (1 < p)] :
-    ∃ T : LpSpace p →L[ℂ] LpSpace p, ∀ M : Submodule ℂ (LpSpace p),
-      IsClosed (M : Set (LpSpace p)) → (∀ x ∈ M, T x ∈ M) → M = ⊥ ∨ M = ⊤ := by
+    ∃ T : LpSpace p →L[ℂ] LpSpace p,
+      ‖T‖ ≤ 1 ∧
+      Filter.Tendsto (fun k : ℕ => ‖T ^ k‖ ^ ((k : ℝ)⁻¹)) Filter.atTop (nhds 0) ∧
+      ∀ M : Submodule ℂ (LpSpace p),
+        IsClosed (M : Set (LpSpace p)) → (∀ x ∈ M, T x ∈ M) → M = ⊥ ∨ M = ⊤ := by
   have hpq : p.HolderConjugate (Real.conjExponent p) := Real.HolderConjugate.conjExponent hp.out
+  let 𝔗 := tower p (Real.conjExponent p) hpq
   obtain ⟨J, R, hJ⟩ := exists_embed p (Real.conjExponent p) hpq
-  obtain ⟨T, hT⟩ := (tower p (Real.conjExponent p) hpq).exists_limit J R hJ
-  exact ⟨T, fun M hM hinv =>
-    (tower p (Real.conjExponent p) hpq).no_invariant_subspace J R hJ T hT M hM hinv⟩
+  obtain ⟨T, hT⟩ := 𝔗.exists_limit J R hJ
+  exact ⟨T, hT.norm_le, 𝔗.quasinilpotent J T hT, 𝔗.no_invariant_subspace J R hJ T hT⟩
 
 /-- `LpSpace p` is separable (countable union of finite-dimensional tower ranges is dense). -/
 theorem LpSpace_separable (p : ℝ) [hp : Fact (1 < p)] :
@@ -86,8 +89,9 @@ theorem «theorem» :
       ∃ T : X →L[ℂ] X, ∀ M : Submodule ℂ X,
         IsClosed (M : Set X) → (∀ x ∈ M, T x ∈ M) → M = ⊥ ∨ M = ⊤ := by
   have : Fact ((1 : ℝ) < 2) := ⟨by norm_num⟩
+  obtain ⟨T, -, -, hT⟩ := exists_no_invariant_subspace 2
   exact ⟨LpSpace 2, inferInstance, inferInstance, inferInstance,
-    LpSpace_separable 2, LpSpace_not_finiteDimensional 2, exists_no_invariant_subspace 2⟩
+    LpSpace_separable 2, LpSpace_not_finiteDimensional 2, T, hT⟩
 
 end IspMinimal
 

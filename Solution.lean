@@ -18,29 +18,19 @@ open Statement
 /-- Full `L^p` theorem (`1 < p < ∞`), normalized to `‖T‖ ≤ 1`. -/
 theorem allLp : AllLp := fun p hp => by
   have : Fact (1 < p) := ⟨hp⟩
-  suffices h : ∃ T : IspMinimal.LpSpace p →L[ℂ] IspMinimal.LpSpace p,
-      ‖T‖ ≤ 1 ∧ ∀ M : Submodule ℂ (IspMinimal.LpSpace p),
-        IsClosed (M : Set (IspMinimal.LpSpace p)) → (∀ x ∈ M, T x ∈ M) → M = ⊥ ∨ M = ⊤ from h
-  obtain ⟨T, hT⟩ := IspMinimal.exists_no_invariant_subspace p
-  let c : ℝ := (‖T‖ + 1)⁻¹
-  have hc_pos : 0 < c := inv_pos.mpr (by linarith [norm_nonneg T])
-  refine ⟨(c : ℂ) • T, ?_, fun M hM hinv => hT M hM fun x hx => ?_⟩
-  · rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg hc_pos.le]
-    exact (inv_mul_le_iff₀ (by linarith [norm_nonneg T])).mpr (by linarith)
-  · have h1 := M.smul_mem (c : ℂ)⁻¹ (hinv x hx)
-    rw [ContinuousLinearMap.smul_apply, smul_smul,
-      inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hc_pos.ne'), one_smul] at h1
-    exact h1
+  exact IspMinimal.exists_no_invariant_subspace p
+
 /-- Transport `IspMinimal.LpSpace 2` to `L²(μΩ)` (which carries Mathlib's `InnerProductSpace`). -/
 private abbrev L2Ω : Type := MeasureTheory.Lp ℂ 2 IspMinimal.μΩ
 
 private theorem h2_eq : ENNReal.ofReal (2 : ℝ) = 2 := by norm_num
 
 private theorem L2Ω_no_inv :
-    ∃ T : L2Ω →L[ℂ] L2Ω, ∀ M : Submodule ℂ L2Ω,
+    ∃ T : L2Ω →L[ℂ] L2Ω, ‖T‖ ≤ 1 ∧ IsQuasinilpotent T ∧ ∀ M : Submodule ℂ L2Ω,
       IsClosed (M : Set L2Ω) → (∀ x ∈ M, T x ∈ M) → M = ⊥ ∨ M = ⊤ := by
   have h : ∀ (r : ENNReal) [Fact (1 ≤ r)], r = ENNReal.ofReal 2 →
       ∃ T : MeasureTheory.Lp ℂ r IspMinimal.μΩ →L[ℂ] MeasureTheory.Lp ℂ r IspMinimal.μΩ,
+        ‖T‖ ≤ 1 ∧ IsQuasinilpotent T ∧
         ∀ M : Submodule ℂ (MeasureTheory.Lp ℂ r IspMinimal.μΩ),
           IsClosed (M : Set (MeasureTheory.Lp ℂ r IspMinimal.μΩ)) →
           (∀ x ∈ M, T x ∈ M) → M = ⊥ ∨ M = ⊤ := by
@@ -73,7 +63,7 @@ theorem hilbert_space_form : HilbertSpaceForm :=
 /-- The invariant subspace problem, as posed in `Statement.ISP`, has a negative answer. -/
 theorem not_ISP : ¬ ISP := by
   intro h
-  obtain ⟨T, hT⟩ := L2Ω_no_inv
+  obtain ⟨T, -, -, hT⟩ := L2Ω_no_inv
   have := L2Ω_separable
   obtain ⟨M, h1, h2, h3, h4⟩ := h L2Ω L2Ω_not_finiteDimensional T
   rcases hT M h1 h4 with h | h
@@ -149,9 +139,28 @@ theorem onL2 : OnL2 := by
     rw [Cardinal.mk_nat]
     exact le_antisymm Cardinal.mk_le_aleph0 (Cardinal.aleph0_le_mk ι)))
   let e : L2Ω ≃ₗᵢ[ℂ] L2 := b.repr.trans (reindexLp eι)
-  obtain ⟨T, hT⟩ := L2Ω_no_inv
-  refine ⟨e.toContinuousLinearEquiv.toContinuousLinearMap ∘L T ∘L
-      e.symm.toContinuousLinearEquiv.toContinuousLinearMap, fun M hM hinv => ?_⟩
+  obtain ⟨T, hTnorm, hTqn, hT⟩ := L2Ω_no_inv
+  let E := e.toContinuousLinearEquiv.toContinuousLinearMap
+  let Einv := e.symm.toContinuousLinearEquiv.toContinuousLinearMap
+  let S : L2 →L[ℂ] L2 := E ∘L T ∘L Einv
+  have hconj_norm : ∀ A : L2Ω →L[ℂ] L2Ω, ‖E ∘L A ∘L Einv‖ ≤ ‖A‖ := fun A =>
+    ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg A) fun x => by
+      change ‖e (A (e.symm x))‖ ≤ ‖A‖ * ‖x‖
+      rw [e.norm_map, ← e.symm.norm_map x]
+      exact A.le_opNorm (e.symm x)
+  have hS_pow : ∀ k : ℕ, S ^ k = E ∘L (T ^ k) ∘L Einv := fun k => by
+    induction k with
+    | zero => ext x; simp [E, Einv]
+    | succ k ih =>
+      rw [pow_succ, pow_succ, ih]
+      ext x
+      simp [S, E, Einv]
+  have hS_norm : ‖S‖ ≤ 1 := (hconj_norm T).trans hTnorm
+  have hS_qn : IsQuasinilpotent S := by
+    refine squeeze_zero (fun k => Real.rpow_nonneg (norm_nonneg _) _) (fun k => ?_) hTqn
+    rw [hS_pow k]
+    exact Real.rpow_le_rpow (norm_nonneg _) (hconj_norm (T ^ k)) (by positivity)
+  refine ⟨S, hS_norm, hS_qn, fun M hM hinv => ?_⟩
   let N : Submodule ℂ L2Ω := M.comap e.toLinearMap
   have hN_closed : IsClosed (N : Set L2Ω) := hM.preimage e.continuous
   have hN_inv : ∀ x ∈ N, T x ∈ N := fun x hx => by

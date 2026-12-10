@@ -516,6 +516,86 @@ theorem no_invariant_subspace (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] X) (R : ∀ n,
   have h4 := ge_of_tendsto' h3 fun k => 𝔗.limit_step J R hJ T hT ξ ζ hξ hζ hq b hb.1.le hb.2.le k
   linarith
 
+omit [CompleteSpace X] in
+theorem norm_pow_finrank_le (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] X) (T : X →L[ℂ] X) (hT : 𝔗.IsLimit J T)
+    (n : ℕ) (hn : 1 ≤ finrank ℂ (𝔗.K n)) :
+    ‖T ^ (finrank ℂ (𝔗.K n))‖ ≤ (1 / 2 : ℝ) ^ ((finrank ℂ (𝔗.K n)) ^ 2) := by
+  set qn := finrank ℂ (𝔗.K n)
+  have h1 := hT.aeval_norm n (Polynomial.X ^ qn)
+  rw [map_pow, aeval_X, map_pow, aeval_X, 𝔗.T_nilp n, norm_zero, zero_add] at h1
+  have hell : ell (Polynomial.X ^ qn : ℂ[X]) = (qn : ℝ) := by
+    simp [ell]
+  rw [hell] at h1
+  have hτ := 𝔗.τ_quasinilp n
+  have hqpos : (0 : ℝ) < 2 * (qn : ℝ) := by positivity
+  rw [le_div_iff₀ hqpos] at hτ
+  linarith
+
+omit [CompleteSpace X] in
+/-- **Quasinilpotency**: `‖T^k‖^(1/k) → 0` as `k → ∞`. -/
+theorem quasinilpotent (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] X) (T : X →L[ℂ] X) (hT : 𝔗.IsLimit J T) :
+    Tendsto (fun k : ℕ => ‖T ^ k‖ ^ ((k : ℝ)⁻¹)) atTop (𝓝 0) := by
+  have hrank : ∀ n, n ≤ finrank ℂ (𝔗.K n) := by
+    intro n
+    induction n with
+    | zero => exact Nat.zero_le _
+    | succ n ih => exact Nat.succ_le_of_lt (ih.trans_lt (𝔗.rank_lt n))
+  have hTpow : ∀ j : ℕ, ‖T ^ j‖ ≤ 1 := by
+    intro j
+    induction j with
+    | zero => exact ContinuousLinearMap.norm_id_le
+    | succ j ih =>
+      rw [pow_succ]
+      exact (norm_mul_le _ _).trans (by nlinarith [hT.norm_le, norm_nonneg (T ^ j)])
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  have hlim : Tendsto (fun n : ℕ => ((1 / 2 : ℝ) ^ (1 / 2 : ℝ)) ^ n) atTop (𝓝 0) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity)
+      (Real.rpow_lt_one (by norm_num) (by norm_num) (by norm_num))
+  obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.mp hlim) ε hε
+  set n := max N 1
+  set qn := finrank ℂ (𝔗.K n)
+  have hqn_ge_n : n ≤ qn := hrank n
+  have hqn_pos : 1 ≤ qn := le_trans (le_max_right N 1) hqn_ge_n
+  have hTq : ‖T ^ qn‖ ≤ (1 / 2 : ℝ) ^ (qn ^ 2) := 𝔗.norm_pow_finrank_le J T hT n hqn_pos
+  refine ⟨qn, fun k hk => ?_⟩
+  rw [dist_zero_right, Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
+  set m := k / qn
+  set r := k % qn
+  have hm1 : 1 ≤ m := Nat.div_pos hk (by omega)
+  have hkr : k = qn * m + r := (Nat.div_add_mod k qn).symm
+  have hrlt : r < qn := Nat.mod_lt k (by omega)
+  have hTk : ‖T ^ k‖ ≤ (1 / 2 : ℝ) ^ (qn ^ 2 * m) := by
+    calc ‖T ^ k‖ = ‖(T ^ qn) ^ m * T ^ r‖ := by rw [hkr, pow_add, pow_mul]
+      _ ≤ ‖(T ^ qn) ^ m‖ * ‖T ^ r‖ := norm_mul_le _ _
+      _ ≤ ‖T ^ qn‖ ^ m * 1 :=
+        mul_le_mul (norm_pow_le' _ (by omega)) (hTpow r) (norm_nonneg _)
+          (pow_nonneg (norm_nonneg _) _)
+      _ ≤ ((1 / 2 : ℝ) ^ (qn ^ 2)) ^ m * 1 :=
+        mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) hTq m) zero_le_one
+      _ = (1 / 2 : ℝ) ^ (qn ^ 2 * m) := by rw [mul_one, ← pow_mul]
+  have hkpos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hexp : (n : ℝ) / 2 ≤ ((qn ^ 2 * m : ℕ) : ℝ) * (k : ℝ)⁻¹ := by
+    rw [le_mul_inv_iff₀ hkpos]
+    have h1 : (k : ℝ) ≤ 2 * (qn : ℝ) * (m : ℝ) := by
+      have : k ≤ 2 * qn * m := by nlinarith
+      exact_mod_cast this
+    have h2 : (n : ℝ) ≤ (qn : ℝ) := by exact_mod_cast hqn_ge_n
+    push_cast
+    nlinarith
+  calc ‖T ^ k‖ ^ ((k : ℝ)⁻¹)
+      ≤ ((1 / 2 : ℝ) ^ (qn ^ 2 * m)) ^ ((k : ℝ)⁻¹) :=
+        Real.rpow_le_rpow (norm_nonneg _) hTk (inv_nonneg.mpr hkpos.le)
+    _ = (1 / 2 : ℝ) ^ (((qn ^ 2 * m : ℕ) : ℝ) * (k : ℝ)⁻¹) := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]
+    _ ≤ (1 / 2 : ℝ) ^ ((n : ℝ) / 2) :=
+        Real.rpow_le_rpow_of_exponent_ge (by norm_num) (by norm_num) hexp
+    _ = ((1 / 2 : ℝ) ^ (1 / 2 : ℝ)) ^ n := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; ring_nf
+    _ < ε := by
+        have := hN n (le_max_left N 1)
+        rwa [dist_zero_right, Real.norm_of_nonneg (by positivity)] at this
+
 end Tower
 
 end IspMinimal

@@ -83,6 +83,7 @@ structure Link (p q : ℝ) [Fact (1 < p)] (n : ℕ) (a b : Level) where
   Wp : StrongDual ℂ b.K →L[ℂ] StrongDual ℂ a.K
   τ_half : b.τ ≤ a.τ / 2
   γ_le : 24 * Lconst a.T * b.τ ≤ (1 / 2) ^ (n + 3) * a.μmin
+  τ_quasinilp : b.τ ≤ (1 / 2 : ℝ) ^ ((finrank ℂ a.K) ^ 2) / (2 * (finrank ℂ a.K : ℝ))
   μmin_eq : b.μmin = min a.μmin b.μ
   inter : ∀ v : a.K, ‖b.T (V v) - V (a.T v)‖ ≤ b.τ * ‖v‖
   aeval_le : ∀ f : ℂ[X], ‖aeval b.T f‖ ≤ ‖aeval a.T f‖ + ell f * b.τ
@@ -118,13 +119,20 @@ theorem Level.exists_next (p q : ℝ) [Fact (1 < p)] (hpq : p.HolderConjugate q)
   have hτ := a.τ_pos
   have hμ := a.μmin_pos
   -- "choose … 0 < τ_{n+1} ≤ τ_n/2 with 24 L_n τ_{n+1} ≤ 2^{−n−3} min(µ_0..µ_n)"
-  set τ' : ℝ := min (a.τ / 2) ((1 / 2) ^ (n + 3) * a.μmin / (24 * Lconst a.T)) with hτ'
-  have hτ'0 : 0 < τ' := lt_min (by positivity) (by positivity)
-  have hτ'1 : τ' ≤ a.τ / 2 := min_le_left _ _
+  have hqa : (1 : ℝ) ≤ (finrank ℂ a.K : ℝ) := by
+    rw [a.block.finrank_eq]; exact_mod_cast a.one_le_q
+  set τ' : ℝ :=
+    min (min (a.τ / 2) ((1 / 2) ^ (n + 3) * a.μmin / (24 * Lconst a.T)))
+        ((1 / 2 : ℝ) ^ ((finrank ℂ a.K) ^ 2) / (2 * (finrank ℂ a.K : ℝ))) with hτ'
+  have hτ'0 : 0 < τ' := lt_min (lt_min (by positivity) (by positivity)) (by positivity)
+  have hτ'1 : τ' ≤ a.τ / 2 := (min_le_left _ _).trans (min_le_left _ _)
   have hτ'2 : 24 * Lconst a.T * τ' ≤ (1 / 2) ^ (n + 3) * a.μmin := by
-    have := min_le_right (a.τ / 2) ((1 / 2) ^ (n + 3) * a.μmin / (24 * Lconst a.T))
+    have : τ' ≤ (1 / 2) ^ (n + 3) * a.μmin / (24 * Lconst a.T) :=
+      (min_le_left _ _).trans (min_le_right _ _)
     rw [le_div_iff₀ (by positivity)] at this
     linarith
+  have hτ'3 : τ' ≤ (1 / 2 : ℝ) ^ ((finrank ℂ a.K) ^ 2) / (2 * (finrank ℂ a.K : ℝ)) :=
+    min_le_right _ _
   have hn : ‖a.T‖ + τ' ≤ 1 := by linarith [a.norm_T]
   -- Lemma 3.2
   obtain ⟨d, hd2, S, μ', hμ', hblock, ha, hS1, hreach, hsplit⟩ :=
@@ -149,6 +157,7 @@ theorem Level.exists_next (p q : ℝ) [Fact (1 < p)] (hpq : p.HolderConjugate q)
       Wp := Wplus p q d a.K
       τ_half := hτ'1
       γ_le := hτ'2
+      τ_quasinilp := hτ'3
       μmin_eq := rfl
       inter := fun v => by
         change ‖S (Vmap p d a.K v) - Vmap p d a.K (a.T v)‖ ≤ τ' * ‖v‖
@@ -254,6 +263,20 @@ def tower (p q : ℝ) [Fact (1 < p)] (hpq : p.HolderConjugate q) : Tower where
   eval_sep := fun n => (linkSeq p q hpq n).eval_sep
   split_op := fun n => (linkSeq p q hpq n).split_op
   rank_lt := fun n => (linkSeq p q hpq n).rank_lt
+  T_nilp := fun n => by
+    rw [(levelSeq p q hpq n).block.finrank_eq]
+    obtain ⟨x0, hcyc, hann⟩ := (levelSeq p q hpq n).block
+    ext ξ
+    obtain ⟨f, rfl⟩ := hcyc ξ
+    change ((levelSeq p q hpq n).T ^ (levelSeq p q hpq n).q *
+      aeval (levelSeq p q hpq n).T f) x0 = 0
+    have hmul : (levelSeq p q hpq n).T ^ (levelSeq p q hpq n).q *
+        aeval (levelSeq p q hpq n).T f =
+        aeval (levelSeq p q hpq n).T (X ^ (levelSeq p q hpq n).q * f) := by
+      rw [map_mul, map_pow, aeval_X]
+    rw [hmul]
+    exact (hann _).mpr (dvd_mul_right _ _)
+  τ_quasinilp := fun n => (linkSeq p q hpq n).τ_quasinilp
 
 theorem exists_tower (p q : ℝ) [Fact (1 < p)] (hpq : p.HolderConjugate q) : Nonempty Tower :=
   ⟨tower p q hpq⟩
