@@ -4,8 +4,12 @@ Modifications Copyright (c) 2026 Daidipya Mathur.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-import Statement
-import Minimal.Main
+module
+
+public import Statement
+public import Minimal.Main
+
+@[expose] public section
 
 /-!
 # Proofs of the statements, each from the corresponding theorem of the development (`Minimal/Main.lean`)

@@ -4,8 +4,12 @@ Modifications Copyright (c) 2026 Daidipya Mathur.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-import Minimal.Lemma1
-import Minimal.Slots
+module
+
+public import Minimal.Lemma1
+public import Minimal.Slots
+
+@[expose] public section
 
 /-!
 # Lemma 3.2 (step) of the paper: the set-up of its proof (x, y, y^D = 0, the operator S), on which (a) rests

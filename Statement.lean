@@ -4,7 +4,11 @@ Modifications Copyright (c) 2026 Daidipya Mathur.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-!
 # Bounded operators on `L^p(ℕ × [0, 1), ℂ)` (`1 < p < ∞`) without non-trivial closed invariant subspaces

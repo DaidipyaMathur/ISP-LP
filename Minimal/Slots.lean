@@ -4,7 +4,11 @@ Modifications Copyright (c) 2026 Daidipya Mathur.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-import Minimal.Blocks
+module
+
+public import Minimal.Blocks
+
+@[expose] public section
 
 /-!
 # Notation on `K^D`  (paper, §2, last paragraph)

@@ -4,9 +4,13 @@ Modifications Copyright (c) 2026 Daidipya Mathur.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-import Minimal.Construction
-import Minimal.Limit
-import Minimal.EmbedLp
+module
+
+public import Minimal.Construction
+public import Minimal.Limit
+public import Minimal.EmbedLp
+
+@[expose] public section
 
 open MeasureTheory Set
 

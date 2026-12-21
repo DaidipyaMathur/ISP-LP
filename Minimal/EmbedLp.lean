@@ -3,12 +3,16 @@ Copyright (c) 2026 Daidipya Mathur. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-import Mathlib.MeasureTheory.Function.LpSpace.Indicator
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Minimal.Construction
-import Mathlib.MeasureTheory.Function.L1Space.Integrable
-import Minimal.Limit
-import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
+module
+
+public import Mathlib.MeasureTheory.Function.LpSpace.Indicator
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Minimal.Construction
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Minimal.Limit
+public import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
+
+@[expose] public section
 
 open MeasureTheory Set
 

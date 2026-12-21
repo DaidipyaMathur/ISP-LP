@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "ISP-LP"
+  description: >-
+    Lean 4 formalization proving that for every 1 < p < ∞, the complex Banach space
+    L^p(ℕ × [0, 1), ℂ) admits a bounded linear quasinilpotent operator of norm at most 1
+    whose only closed invariant subspaces are {0} and the whole space (Statement.AllLp).
+    Includes the p = 2 consequences on ℓ²(ℕ, ℂ) (Statement.OnL2), the existential Hilbert
+    space form (Statement.HilbertSpaceForm), the negation of the invariant subspace problem
+    (¬ Statement.ISP), and non-vacuity/falsifiability checks (LpSpace_not_finiteDimensional,
+    LpSpace_separable, L2_not_finiteDimensional, id_has_nontrivial_invariant).
+    Scope notes (see DEVIATIONS.md): the isometric isomorphism L^p(ℕ × [0, 1), ℂ) ≅ L^p([0, 1], ℂ)
+    and the real-space corollaries on L^p(Ω, ℝ) and ℓ²(ℕ, ℝ) are paper-only.
+
+authors:
+  - "Daidipya Mathur"
+  - "Devansh Gupta"
+
+license: "Apache-2.0"
+
+responsible_maintainers:
+  - "Daidipya Mathur"
+
+classification:
+  arxiv:
+    - "math.FA"
+  msc2020:
+    - "47A15"
+
+sources:
+  - title: "Quasinilpotent Counterexamples to the Invariant Subspace Problem on Reflexive L^p Spaces"
+    authors:
+      - "Daidipya Mathur"
+      - "Devansh Gupta"
+    arxiv: "2612.12033"
+    relationship: "formalizes"
+    note: >-
+      Builds upon the base Hilbert-space construction developed by Anthropic, PBC
+      (Apache-2.0; see NOTICE).
