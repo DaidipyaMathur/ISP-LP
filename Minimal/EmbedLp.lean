@@ -348,7 +348,7 @@ theorem norm_setIntegral_cell_le (hpq : p.HolderConjugate q) (c : Cell) (f : LpS
 theorem integral_norm_rpow_eq (f : LpSpace p) :
     ∫ ω, ‖f ω‖ ^ p ∂μΩ = ‖f‖ ^ p := by
   have hp0 : 0 < p := by linarith [hp.out]
-  rw [Lp.norm_def, eLpNorm_eq_lintegral_rpow_enorm (hp_ne_zero p) (hp_ne_top p), hp_toReal p,
+  rw [Lp.norm_def, eLpNorm_eq_lintegral_rpow_enorm_toReal (hp_ne_zero p) (hp_ne_top p), hp_toReal p,
     ENNReal.toReal_rpow, one_div, ← ENNReal.rpow_mul, inv_mul_cancel₀ hp0.ne', ENNReal.rpow_one]
   have hm := ((Lp.memLp f).integrable_norm_rpow (hp_ne_zero p) (hp_ne_top p)).aestronglyMeasurable
   rw [hp_toReal p] at hm
@@ -1638,11 +1638,11 @@ private theorem rowSignedMeasure_ac (φ : LpSpace p →L[ℝ] ℝ) (r : ℕ) :
 /-- Multiplication by `1_s` as a norm-1 continuous linear operator on `LpSpace p`. -/
 private noncomputable def restrictLpFun {s : Set Ω} (hs : MeasurableSet s) (f : LpSpace p) :
     LpSpace p :=
-  ((Lp.memLp f).indicator hs).toLp (s.indicator f)
+  ((Lp.memLp f).indicator hs.nullMeasurableSet).toLp (s.indicator f)
 
 private theorem coeFn_restrictLpFun {s : Set Ω} (hs : MeasurableSet s) (f : LpSpace p) :
     (restrictLpFun p hs f : Ω → ℂ) =ᵐ[μΩ] s.indicator f :=
-  ((Lp.memLp f).indicator hs).coeFn_toLp
+  ((Lp.memLp f).indicator hs.nullMeasurableSet).coeFn_toLp
 
 private noncomputable def restrictLp {s : Set Ω} (hs : MeasurableSet s) : LpSpace p →L[ℂ] LpSpace p :=
   LinearMap.mkContinuous
@@ -1673,7 +1673,7 @@ private noncomputable def restrictLp {s : Set Ω} (hs : MeasurableSet s) : LpSpa
       rw [one_mul, Lp.norm_def, Lp.norm_def]
       refine ENNReal.toReal_mono (Lp.memLp f).eLpNorm_lt_top.ne ?_
       rw [eLpNorm_congr_ae (coeFn_restrictLpFun p hs f)]
-      exact eLpNorm_indicator_le (f : Ω → ℂ) hs)
+      exact eLpNorm_indicator_le (f : Ω → ℂ) hs.nullMeasurableSet)
 
 private theorem coeFn_restrictLp {s : Set Ω} (hs : MeasurableSet s) (f : LpSpace p) :
     (restrictLp p hs f : Ω → ℂ) =ᵐ[μΩ] s.indicator f := by
@@ -1715,7 +1715,7 @@ private def lpPairing (hpq : p.HolderConjugate q) {g : Ω → ℂ}
         (ae_of_all _ fun ω => norm_nonneg (f ω)) hg.norm (Lp.memLp f).norm
       have hg_norm : (∫ ω, ‖g ω‖ ^ q ∂μΩ) ^ (1 / q) = (eLpNorm g (ENNReal.ofReal q) μΩ).toReal := by
         have hq0 : 0 < q := hpq.symm.pos
-        rw [eLpNorm_eq_lintegral_rpow_enorm (hp_ne_zero q) (hp_ne_top q), hp_toReal q,
+        rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (hp_ne_zero q) (hp_ne_top q), hp_toReal q,
           ← ENNReal.toReal_rpow, integral_eq_lintegral_of_nonneg_ae
             (ae_of_all _ fun ω => Real.rpow_nonneg (norm_nonneg _) _)
             (by simpa [hp_toReal q] using (hg.integrable_norm_rpow (hp_ne_zero q) (hp_ne_top q)).aestronglyMeasurable)]
@@ -1834,7 +1834,7 @@ private theorem exists_lp_dual_rep (hpq : p.HolderConjugate q) (ζ : StrongDual 
     let gN : Ω → ℂ := (A N).indicator g_raw
     have hgN_lp : MemLp gN (ENNReal.ofReal q) μΩ := by
       haveI : IsFiniteMeasure (μΩ.restrict (A N)) := isFiniteMeasure_restrict.mpr (hAμ N)
-      refine (memLp_indicator_iff_restrict (hAm N)).mpr
+      refine (memLp_indicator_iff_restrict (hAm N).nullMeasurableSet).mpr
         (MemLp.of_bound hg_meas.aestronglyMeasurable (N : ℝ)
           (ae_restrict_of_forall_mem (hAm N) fun ω hω => hω.2))
     let lhs : StrongDual ℂ (LpSpace p) := ζ.comp (restrictLp p (hAm N))
@@ -1959,7 +1959,7 @@ private theorem exists_lp_dual_rep (hpq : p.HolderConjugate q) (ζ : StrongDual 
         rw [hhN_norm, Set.indicator_of_mem hω]
         exact Real.rpow_le_rpow (norm_nonneg _) hω.2 (by linarith [hq.out])
       have h1 : MemLp ((A N).indicator hN) (ENNReal.ofReal p) μΩ :=
-        (memLp_indicator_iff_restrict (hAm N)).mpr
+        (memLp_indicator_iff_restrict (hAm N).nullMeasurableSet).mpr
           (MemLp.of_bound hhN_meas.aestronglyMeasurable ((N : ℝ) ^ (q - 1)) hbdd)
       have hind : (A N).indicator hN = hN := by
         ext ω; by_cases hω : ω ∈ A N <;> simp [hN, hω]
@@ -2027,7 +2027,7 @@ private theorem exists_lp_dual_rep (hpq : p.HolderConjugate q) (ζ : StrongDual 
   -- Monotone convergence: `g_raw ∈ L^q(μΩ)`
   have hg_lp : MemLp g_raw (ENNReal.ofReal q) μΩ := by
     change eLpNorm g_raw (ENNReal.ofReal q) μΩ < ⊤
-    rw [eLpNorm_eq_lintegral_rpow_enorm (hp_ne_zero q) (hp_ne_top q), hp_toReal q]
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (hp_ne_zero q) (hp_ne_top q), hp_toReal q]
     · refine ENNReal.rpow_lt_top_of_nonneg (one_div_nonneg.mpr hq0.le) (ne_of_lt ?_)
       have hcompl : μΩ (univ ×ˢ (Ico (0 : ℝ) 1)ᶜ) = 0 := by
         rw [μΩ, Measure.prod_prod, Measure.restrict_apply measurableSet_Ico.compl,
