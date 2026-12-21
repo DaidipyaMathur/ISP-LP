@@ -39,3 +39,16 @@ sources:
     note: >-
       Builds upon the base Hilbert-space construction developed by Anthropic, PBC
       (Apache-2.0; see NOTICE).
+
+automation:
+  methods:
+    - "agent-assisted"
+  note: >-
+    Adapted from Anthropic, PBC's Hilbert-space formalization (Apache-2.0; see NOTICE)
+    with AI-agent assistance and human oversight.
+
+review:
+  status: "self-assessed"
+  note: >-
+    Statements and axioms checked mechanically via Lean 4 and Audit.lean;
+    human-checked against DEVIATIONS.md.
