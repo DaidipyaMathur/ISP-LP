@@ -2,7 +2,7 @@
 version: "v0.4"
 
 project:
-  name: "ISP-LP"
+  name: "Quasinilpotent counterexamples to the Invariant Subspace Problem on Reflexive L^p Spaces"
   description: >-
     Lean 4 formalization proving that for every 1 < p < ∞, the complex Banach space
     L^p(ℕ × [0, 1), ℂ) admits a bounded linear quasinilpotent operator of norm at most 1
