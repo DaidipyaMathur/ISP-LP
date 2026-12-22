@@ -39,7 +39,7 @@ sources:
 
 automation:
   methods:
-    - method: "agent-assisted"
+    - method: "agent"
       notes: >-
         Adapted from Anthropic, PBC's Hilbert-space formalization (Apache-2.0; see NOTICE)
         with AI-agent assistance and human oversight.
