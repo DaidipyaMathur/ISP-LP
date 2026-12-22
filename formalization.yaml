@@ -13,15 +13,12 @@ project:
     LpSpace_separable, L2_not_finiteDimensional, id_has_nontrivial_invariant).
     Scope notes (see DEVIATIONS.md): the isometric isomorphism L^p(ℕ × [0, 1), ℂ) ≅ L^p([0, 1], ℂ)
     and the real-space corollaries on L^p(Ω, ℝ) and ℓ²(ℕ, ℝ) are paper-only.
-
-authors:
-  - "Daidipya Mathur"
-  - "Devansh Gupta"
-
-license: "Apache-2.0"
-
-responsible_maintainers:
-  - "Daidipya Mathur"
+  authors:
+    - "Daidipya Mathur"
+    - "Devansh Gupta"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Daidipya Mathur"
 
 classification:
   arxiv:
@@ -42,10 +39,10 @@ sources:
 
 automation:
   methods:
-    - "agent-assisted"
-  note: >-
-    Adapted from Anthropic, PBC's Hilbert-space formalization (Apache-2.0; see NOTICE)
-    with AI-agent assistance and human oversight.
+    - method: "agent-assisted"
+      notes: >-
+        Adapted from Anthropic, PBC's Hilbert-space formalization (Apache-2.0; see NOTICE)
+        with AI-agent assistance and human oversight.
 
 review:
   status: "self-assessed"
