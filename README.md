@@ -26,6 +26,8 @@ Defined in `Statement.lean` (importing Mathlib only) and proved in `Solution.lea
 
 [![Lean CI](https://github.com/DaidipyaMathur/ISP-LP/actions/workflows/ci.yml/badge.svg)](https://github.com/DaidipyaMathur/ISP-LP/actions/workflows/ci.yml)
 
+[![Palomar](https://data.palomar-registry.org/badges/PALOMAR-2026-12-22-000064.svg)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000064)
+
 ## Referee Verification
 
 Requires [elan](https://github.com/leanprover/elan). From the repository root:
